@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>خدمة الحصاد الدولي</title>
+<meta name="description" content="تطبيق خدمة الحصاد الدولي: البلدان والكنائس والأشخاص والنشاطات السنوية والكتب وأساسيات الحياة المسيحية.">
+<meta name="theme-color" content="#1e5631">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#/home" aria-label="خدمة الحصاد الدولي - الرئيسية">
+    <img src="icons/icon-192.png" alt="" width="48" height="48">
+    <span>
+      <strong>خدمة الحصاد الدولي</strong>
+      <small>نحو خدمة أفضل</small>
+    </span>
+  </a>
+  <div class="top-actions">
+    <button type="button" class="btn btn-ghost" id="installBtn" hidden>⬇️ ثبّت التطبيق</button>
+    <button type="button" class="btn btn-gold" id="shareBtn">🔗 شارك التطبيق</button>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="أقسام التطبيق">
+  <a href="#/home" data-nav="home">🏠 الرئيسية</a>
+  <a href="#/countries" data-nav="countries">🌍 البلدان والكنائس</a>
+  <a href="#/people" data-nav="people">👥 الأشخاص</a>
+  <a href="#/activities" data-nav="activities">📅 النشاطات السنوية</a>
+  <a href="#/books" data-nav="books">📚 الكتب الجاري العمل عليها</a>
+  <a href="#/basics" data-nav="basics">🌱 أساسيات الحياة المسيحية</a>
+  <a href="#/offline" data-nav="offline">📥 تحميل البيانات</a>
+  <a href="#/backup" data-nav="backup">💾 النسخ الاحتياطي</a>
+</nav>
+
+<main id="app" class="container" tabindex="-1"></main>
+
+<footer class="footer">
+  <p>خدمة الحصاد الدولي — مسؤول الخدمة: القس مرزق بطرس — فكرة التطبيق: Samuel Rafik Samaan — نحو خدمة أفضل</p>
+  <p class="muted">بياناتك محفوظة على جهازك. خذ نسخة احتياطية بانتظام من قسم النسخ الاحتياطي.</p>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="app.js?v=1"></script>
+</body>
+</html>
