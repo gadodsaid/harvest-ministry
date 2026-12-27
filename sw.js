@@ -1,13 +1,14 @@
-const CACHE = 'harvest-ministry-v1';
+const CACHE = 'harvest-ministry-v2';
 const FILES = [
   './',
   'index.html',
-  'styles.css?v=1',
-  'app.js?v=1',
+  'styles.css?v=2',
+  'app.js?v=2',
   'manifest.webmanifest',
   'icons/icon-192.png',
   'icons/icon-512.png',
-  'icons/icon-maskable-512.png'
+  'icons/icon-maskable-512.png',
+  'cover.jpg'
 ];
 
 self.addEventListener('install', (event) => {

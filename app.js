@@ -2,10 +2,11 @@
 /* خدمة الحصاد الدولي — تطبيق ويب مستقل قابل للتثبيت، البيانات محفوظة على الجهاز */
 const LS_KEY = 'harvest-ministry-v1';
 const LS_CLEARED = 'harvest-ministry-offline-cleared';
-const CACHE_NAME = 'harvest-ministry-v1';
-const OFFLINE_FILES = ['./', 'index.html', 'styles.css?v=1', 'app.js?v=1', 'manifest.webmanifest',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'];
-const SHARE_TEXT = 'خدمة الحصاد الدولي — مسؤول الخدمة: القس مرزق بطرس. فكرة التطبيق: Samuel Rafik Samaan. البلدان والكنائس والأشخاص والنشاطات السنوية والكتب وأساسيات الحياة المسيحية. نحو خدمة أفضل.';
+const CACHE_NAME = 'harvest-ministry-v2';
+const OFFLINE_FILES = ['./', 'index.html', 'styles.css?v=2', 'app.js?v=2', 'manifest.webmanifest',
+  'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'cover.jpg'];
+const FB_URL = 'https://www.facebook.com/p/%D8%AE%D8%AF%D9%85%D8%A9-%D8%A7%D9%84%D8%AD%D8%B5%D8%A7%D8%AF-Pastor-Merzek-Botros-100063564699608/';
+const SHARE_TEXT = 'خدمة الحصاد الدولي — مسؤول الخدمة: القس مرزق بطرس. فكرة التطبيق: Samuel Rafik Samaan. البلدان والكنائس والأشخاص والنشاطات السنوية والكتب وأساسيات الحياة المسيحية. نحو خدمة أفضل. صفحة خدمة الحصاد على فيسبوك: ' + FB_URL;
 
 const emptyState = () => ({ countries: [], regions: [], churches: [], activities: [], books: [], seriesBooks: [] });
 let state = loadState();
@@ -180,14 +181,16 @@ function viewHome() {
     ['#/offline', '📥', 'تحميل البيانات', 'للعمل دون إنترنت ومشاركة التطبيق'],
     ['#/backup', '💾', 'النسخ الاحتياطي', 'تصدير واستيراد بدمج دون حذف']
   ];
-  return '<section class="card hero"><h1>خدمة الحصاد الدولي</h1>' +
+  return '<section class="card hero"><div class="cover-wrap"><img class="cover-img" src="cover.jpg" alt="خدمة الحصاد — Harvest Ministry — القس مرزق بطرس" width="2048" height="1154"></div><h1>خدمة الحصاد الدولي</h1>' +
     '<p class="muted">«الْحَصَادُ كَثِيرٌ وَلَكِنَّ الْفَعَلَةَ قَلِيلُونَ» (متى 9: 37)</p>' +
     '<p>نظّم البلدان والمحافظات والكنائس والأشخاص والنشاطات والكتب في مكان واحد.</p>' +
     '<p><span class="badge badge-gold">مسؤول الخدمة</span> <b>القس مرزق بطرس</b></p>' +
-    '<p class="muted small">فكرة التطبيق: Samuel Rafik Samaan</p></section>' +
+    '<p class="muted small">فكرة التطبيق: Samuel Rafik Samaan</p>' +
+    '<p><a class="fb-link" href="' + FB_URL + '" target="_blank" rel="noopener noreferrer">📘 صفحة خدمة الحصاد على فيسبوك — Pastor Merzek Botros</a></p></section>' +
     '<section class="card"><h2>🌾 عن الخدمة</h2>' +
     '<dl class="kv"><dt>مسؤول الخدمة</dt><dd><b>القس مرزق بطرس</b></dd>' +
-    '<dt>فكرة التطبيق</dt><dd>Samuel Rafik Samaan</dd></dl>' +
+    '<dt>فكرة التطبيق</dt><dd>Samuel Rafik Samaan</dd>' +
+    '<dt>صفحة فيسبوك</dt><dd><a class="fb-link" href="' + FB_URL + '" target="_blank" rel="noopener noreferrer">خدمة الحصاد - Pastor Merzek Botros</a></dd></dl>' +
     '<p class="muted">خدمة الحصاد الدولي بقيادة مسؤولها القس مرزق بطرس، لتنظيم الكنائس ' +
     'ومجموعات التلمذة والتدريبات الكرازية والكتب في البلدان والمحافظات والمناطق.</p></section>' +
     '<div class="grid">' + stats.map((s) =>

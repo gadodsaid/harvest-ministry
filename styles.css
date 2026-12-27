@@ -97,3 +97,9 @@ legend{font-weight:800;color:var(--green);padding:0 8px;font-size:1.1rem}
   .stock-controls{grid-template-columns:90px auto auto}
   .btn{padding:10px 14px}
 }
+
+.cover-wrap{margin:-16px -16px 16px;border-radius:var(--radius) var(--radius) 0 0;overflow:hidden}
+.cover-img{display:block;width:100%;height:auto}
+.fb-link{font-weight:700}
+.hero .fb-link{color:#fff;text-decoration:underline}
+.footer .fb-link{color:var(--green)}
