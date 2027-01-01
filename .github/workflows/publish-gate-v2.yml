@@ -1,0 +1,27 @@
+name: Publish gate v2
+on:
+  push:
+    paths:
+      - harvest-v2-gate.zip
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip gate to root and clean up
+        run: |
+          set -e
+          rm -rf /tmp/gate && mkdir -p /tmp/gate
+          unzip -o harvest-v2-gate.zip -d /tmp/gate
+          SRC=$(dirname "$(find /tmp/gate -name index.html | head -n 1)")
+          test -n "$SRC"
+          cp -a "$SRC"/. .
+          rm -f harvest-v2-gate.zip .github/workflows/publish-gate-v2.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish gate v2"
+          git push
