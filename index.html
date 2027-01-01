@@ -50,30 +50,33 @@
   <p class="sub" style="margin-bottom:8px">الإصدار ١ · نحو خدمة أفضل · فكرة Samuel Samaan</p>
   <p class="sub">هذا الرابط صار لتنزيل التطبيق المحمي فقط.<br>
   سجّل الدخول برقم التعريف والرمز، ثم نزّل أحدث إصدار.<br>
-  الإصدار الجديد يستبدل الإصدارات قبله تمامًا ويحل محلها.<br>🔒 محمي بشفرة ورموز: التنزيل بعد الدخول فقط، ورمزك محفوظ بصورة مشفّرة لا يراها أحد.</p>
+  الإصدار الجديد يستبدل الإصدارات قبله تمامًا ويحل محلها.<br>🔒 بيان الحماية: لا بيانات قبل الدخول، والتنزيل بعد الدخول فقط برابط مؤقت، ورمزك محفوظ بصورة مشفّرة لا يراها أحد، والمحاولات الخاطئة الكثيرة تقفل الدخول مؤقتًا، ورابط الإعداد يعمل مرة واحدة ثم ينتهي، وكل حساب يرى بيانات الخدمة بحسب صلاحيته فقط.</p>
 
   <section id="updateBox" aria-label="تحديث التطبيق">
     <button id="updateBtn" type="button">تحديث إلى أحدث إصدار</button>
     <p class="sub">إذا كان التطبيق القديم منصّبًا عندك، اضغط هذا الزر أولًا. سيُلغي النسخة القديمة المحفوظة على الجهاز ويعيد فتح أحدث صفحة، بلا حذف بياناتك على الخادم.</p>
-    <label for="setupPaste">رمز/رابط الإعداد من مسؤول الخدمة</label>
-    <input id="setupPaste" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="الصق رابط الإعداد الكامل أو الرمز وحده">
-    <button id="openSetupBtn" type="button">فتح الإعداد واختيار رمزي</button>
-    <p class="sub">أولًا افتح رابط الإعداد واختر رمزك الشخصي واحفظه، وبعدها سجّل الدخول برقم تعريفك ورمزك الجديد، ثم نزّل أحدث إصدار من الزر الذي يظهر لك.</p>
+    <details>
+      <summary style="cursor:pointer;margin-top:16px">عندي رابط إعداد — أفتحه وأختار رمزي</summary>
+      <p class="sub">الطريق الأساسي: اضغط رابط الإعداد الذي وصلك، فيفتح هنا مباشرة. اللصق هنا احتياط فقط إن لم يفتح الرابط بضغطة واحدة.</p>
+      <label for="setupPaste">رمز/رابط الإعداد من مسؤول الخدمة</label>
+      <input id="setupPaste" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="الصق رابط الإعداد الكامل أو الرمز وحده">
+      <button id="openSetupBtn" type="button">فتح الإعداد واختيار رمزي</button>
+    </details>
   </section>
 
   <section id="setupBox" class="hidden">
     <p class="sub" id="setupWelcome"></p>
     <label for="setupPin">اختر رمزك بنفسك (8 خانات على الأقل)</label>
-    <input id="setupPin" type="password" autocomplete="new-password" placeholder="رمز جديد تختاره أنت">
+    <input id="setupPin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="رمز جديد تختاره أنت">
     <label for="setupPin2">اكتب الرمز نفسه مرة ثانية للتأكيد</label>
-    <input id="setupPin2" type="password" autocomplete="new-password" placeholder="الرمز نفسه مرة ثانية">
+    <input id="setupPin2" type="password" inputmode="numeric" autocomplete="new-password" placeholder="الرمز نفسه مرة ثانية">
     <button id="setupBtn" type="button">حفظ رمزي وإنشاء حسابي</button>
     <p class="sub">رمزك لا يصل إلى من أرسل لك الرابط، ويُحفظ على الخادم بصورة مشفّرة لا يقرأها أحد. هذا الرابط يعمل مرة واحدة فقط ثم ينتهي.</p>
   </section>
 
   <section id="loginBox">
     <label for="accountId">رقم التعريف</label>
-    <input id="accountId" autocomplete="username" placeholder="مثال: HM-001">
+    <input id="accountId" autocomplete="username" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="مثال: HM-001">
     <label for="pin">الرمز</label>
     <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="رمز الدخول">
     <button id="loginBtn" type="button">تسجيل الدخول</button>
@@ -113,12 +116,33 @@
 
   function show(text, cls) { msg.textContent = text; msg.className = cls || ""; }
 
+  function normalizeDigits(s) {
+    return String(s == null ? "" : s)
+      .replace(/[\u0660-\u0669]/g, function (c) { return String(c.charCodeAt(0) - 0x0660); })
+      .replace(/[\u06f0-\u06f9]/g, function (c) { return String(c.charCodeAt(0) - 0x06f0); });
+  }
+  function normalizeAccountId(s) {
+    return normalizeDigits(s).trim().toUpperCase().replace(/\s+/g, "");
+  }
+  /* مهلة قصوى: بلا مهلة يعلّق الزر معطّلًا على اتصال بطيء ولا تظهر رسالة */
   function call(body) {
-    return fetch(GATEWAY_URL, {
+    var ctrl = ("AbortController" in window) ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 20000) : null;
+    var opts = {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body)
-    }).then(function (r) { return r.json(); });
+    };
+    if (ctrl) opts.signal = ctrl.signal;
+    return fetch(GATEWAY_URL, opts).then(function (r) {
+      if (timer) clearTimeout(timer);
+      return r.json().catch(function () {
+        return { ok: false, messageAr: "رد الخادم غير مفهوم. حاول من جديد بعد قليل." };
+      });
+    }, function (err) {
+      if (timer) clearTimeout(timer);
+      throw err;
+    });
   }
 
   // عرض رقم أحدث إصدار وملاحظاته (بلا أي بيانات وبلا رابط تنزيل)
@@ -162,7 +186,7 @@
       document.getElementById("setupPin").focus();
     }).catch(function () {
       document.getElementById("loginBox").classList.remove("hidden");
-      show("تعذّر الاتصال بالخادم. تحقق من الإنترنت وحاول من جديد.", "err");
+      show("تعذّر الاتصال بالخادم أو طال أكثر من اللازم. تحقق من الإنترنت وحاول من جديد.", "err");
     });
   }
   (function () {
@@ -210,8 +234,8 @@
 
   document.getElementById("setupBtn").addEventListener("click", function () {
     var btn = this;
-    var pin = document.getElementById("setupPin").value;
-    var pin2 = document.getElementById("setupPin2").value;
+    var pin = normalizeDigits(document.getElementById("setupPin").value);
+    var pin2 = normalizeDigits(document.getElementById("setupPin2").value);
     if (!setupToken) { show("رابط الإعداد لم يعد صالحًا. اطلب رابطًا جديدًا.", "err"); return; }
     if (pin.length < 8) { show("اختر رمزًا من 8 خانات على الأقل.", "err"); return; }
     if (pin !== pin2) { show("الرمزان غير متطابقين. اكتبهما من جديد بهدوء.", "err"); return; }
@@ -228,14 +252,14 @@
       show("تم إنشاء حسابك وحفظ رمزك. الآن سجّل الدخول برقم تعريفك ورمزك لتنزيل التطبيق.", "ok");
     }).catch(function () {
       btn.disabled = false;
-      show("تعذّر الاتصال بالخادم. تحقق من الإنترنت وحاول من جديد بنفس الرابط.", "err");
+      show("تعذّر الاتصال بالخادم أو طال أكثر من اللازم. تحقق من الإنترنت وحاول من جديد بنفس الرابط.", "err");
     });
   });
 
   document.getElementById("loginBtn").addEventListener("click", function () {
     var btn = this;
-    var accountId = document.getElementById("accountId").value.trim();
-    var pin = document.getElementById("pin").value;
+    var accountId = normalizeAccountId(document.getElementById("accountId").value);
+    var pin = normalizeDigits(document.getElementById("pin").value);
     if (!accountId || !pin) { show("اكتب رقم التعريف والرمز أولًا.", "err"); return; }
     if (GATEWAY_URL.indexOf("PUT_") === 0) {
       show("الصفحة غير مربوطة بالخادم بعد. تواصل مع مسؤول الخدمة.", "err"); return;
@@ -253,7 +277,7 @@
       show("تم تسجيل الدخول.", "ok");
     }).catch(function () {
       btn.disabled = false;
-      show("تعذّر الاتصال بالخادم. تحقق من الإنترنت وحاول من جديد.", "err");
+      show("تعذّر الاتصال بالخادم أو طال أكثر من اللازم. تحقق من الإنترنت وحاول من جديد.", "err");
     });
   });
 
@@ -268,7 +292,7 @@
       window.location.href = res.url; // رابط موقّع مؤقت من المخزن الخاص
     }).catch(function () {
       btn.disabled = false;
-      show("تعذّر الاتصال بالخادم. تحقق من الإنترنت وحاول من جديد.", "err");
+      show("تعذّر الاتصال بالخادم أو طال أكثر من اللازم. تحقق من الإنترنت وحاول من جديد.", "err");
     });
   });
 
