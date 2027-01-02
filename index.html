@@ -41,19 +41,30 @@
   #msg.err { color: #ff9d8a; }
   #msg.ok { color: #a8e6a1; }
   #versionInfo { margin-top: 14px; font-size: 14px; color: #cfc7ab; line-height: 1.8; }
+  .btn-secondary { background: #2a333f; color: #f3ead2; }
+  #shareMsg { min-height: 24px; margin-top: 12px; font-size: 15px; line-height: 1.7; }
+  #shareMsg.ok { color: #a8e6a1; }
+  #shareMsg .manual-link { user-select: all; word-break: break-all; font-weight: bold; }
   .hidden { display: none; }
 </style>
 </head>
 <body>
 <main class="card">
   <h1>خدمة الحصاد الدولي</h1>
-  <p class="sub" style="margin-bottom:8px">الإصدار ١ · نحو خدمة أفضل · فكرة Samuel Samaan</p>
+  <p class="sub" style="margin-bottom:8px"><span id="versionLine">نحو خدمة أفضل · فكرة Samuel Samaan</span></p>
   <p class="sub">هذا الرابط صار لتنزيل التطبيق المحمي فقط.<br>
   سجّل الدخول برقم التعريف والرمز، ثم نزّل أحدث إصدار.<br>
   الإصدار الجديد يستبدل الإصدارات قبله تمامًا ويحل محلها.<br>🔒 بيان الحماية: لا بيانات قبل الدخول، والتنزيل بعد الدخول فقط برابط مؤقت، ورمزك محفوظ بصورة مشفّرة لا يراها أحد، والمحاولات الخاطئة الكثيرة تقفل الدخول مؤقتًا، ورابط الإعداد يعمل مرة واحدة ثم ينتهي، وكل حساب يرى بيانات الخدمة بحسب صلاحيته فقط.</p>
 
+  <section id="shareUpdateBox" aria-label="مشاركة التطبيق وتحديثاته">
+    <button id="shareBtn" type="button">🔗 مشاركة التطبيق</button>
+    <button id="checkBtn" type="button" class="btn-secondary">🔄 تحقق من التحديثات</button>
+    <div id="shareMsg" role="status" aria-live="polite"></div>
+    <p class="sub">زر المشاركة يشارك رابط هذه الصفحة العام فقط، ولا يشارك أي رابط إعداد أو دعوة أو رمز. ويُفحص أحدث إصدار تلقائيًا عند فتح الصفحة، وزر التحقق يعيد الفحص متى شئت قبل الدخول بلا أي بيانات؛ إن كان إصدارك أقل من أحدث إصدار، سجّل الدخول ثم اضغط «حدّث الآن»، فيثبت فوق القديم بنفس التوقيع وبلا فقدان بيانات.</p>
+  </section>
+
   <section id="updateBox" aria-label="تحديث التطبيق">
-    <button id="updateBtn" type="button">تحديث إلى أحدث إصدار</button>
+    <button id="updateBtn" type="button" class="btn-secondary">إلغاء النسخة القديمة وفتح أحدث صفحة</button>
     <p class="sub">إذا كان التطبيق القديم منصّبًا عندك، اضغط هذا الزر أولًا. سيُلغي النسخة القديمة المحفوظة على الجهاز ويعيد فتح أحدث صفحة، بلا حذف بياناتك على الخادم.</p>
     <details>
       <summary style="cursor:pointer;margin-top:16px">عندي رابط إعداد — أفتحه وأختار رمزي</summary>
@@ -84,8 +95,9 @@
 
   <section id="downloadBox" class="hidden">
     <p class="sub" id="welcome"></p>
-    <button id="downloadBtn" type="button">تنزيل أحدث إصدار</button>
-    <button id="logoutBtn" type="button" style="background:#2a333f;color:#f3ead2">تسجيل الخروج</button>
+    <button id="downloadBtn" type="button">حدّث الآن — تنزيل أحدث إصدار</button>
+    <button id="checkBtn2" type="button" class="btn-secondary">🔄 تحقق من التحديثات</button>
+    <button id="logoutBtn" type="button" class="btn-secondary">تسجيل الخروج</button>
   </section>
 
   <div id="msg" role="status"></div>
@@ -145,15 +157,79 @@
     });
   }
 
-  // عرض رقم أحدث إصدار وملاحظاته (بلا أي بيانات وبلا رابط تنزيل)
-  if (GATEWAY_URL.indexOf("PUT_") !== 0) {
-    call({ action: "version" }).then(function (v) {
-      if (v && v.ok) {
-        document.getElementById("versionInfo").textContent =
-          "أحدث إصدار: " + v.versionName + (v.notesAr ? " — " + v.notesAr : "");
-      }
-    }).catch(function () {});
+  // مشاركة التطبيق: الرابط العام للبوابة فقط، أبدًا لا رابط إعداد أو دعوة
+  // أو رمز أو رابط تنزيل. مشاركة النظام مباشرة، وعند غيابها نسخ الرابط،
+  // وعند فشل النسخ إظهاره يدويًا، وصمت تام عند إلغاء المشاركة.
+  var PUBLIC_URL = "https://gadodsaid.github.io/harvest-ministry/";
+  var shareBtn = document.getElementById("shareBtn");
+  var shareMsg = document.getElementById("shareMsg");
+  function showShare(text, cls) { shareMsg.textContent = text; shareMsg.className = cls || ""; }
+  function showManualLink() {
+    shareMsg.className = "";
+    shareMsg.textContent = "انسخ هذا الرابط يدويًا: ";
+    var span = document.createElement("span");
+    span.className = "manual-link";
+    span.setAttribute("dir", "ltr");
+    span.textContent = PUBLIC_URL;
+    shareMsg.appendChild(span);
   }
+  function copyPublicUrl() {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) { showManualLink(); return; }
+    navigator.clipboard.writeText(PUBLIC_URL).then(function () {
+      var old = shareBtn.textContent;
+      shareBtn.textContent = "✓ نُسخ الرابط";
+      showShare("نُسخ رابط التطبيق، الصقه أين تريد مشاركته.", "ok");
+      setTimeout(function () { shareBtn.textContent = old; }, 2500);
+    }).catch(function () { showManualLink(); });
+  }
+  shareBtn.addEventListener("click", function () {
+    if (navigator.share) {
+      navigator.share({ title: "خدمة الحصاد الدولي", text: "خدمة الحصاد الدولي", url: PUBLIC_URL })
+        .then(function () {})
+        .catch(function (e) {
+          if (e && e.name === "AbortError") return; // إلغاء المستخدم: صمت
+          copyPublicUrl();
+        });
+    } else copyPublicUrl();
+  });
+
+  // فحص أحدث إصدار بآلية الخادم نفسها (action: "version" العام):
+  // رقم الإصدار وملاحظاته فقط، بلا أي بيانات وبلا رابط تنزيل.
+  // يعمل تلقائيًا عند الفتح، وزرا «تحقق من التحديثات» (قبل الدخول وبعده)
+  // يعيدانه يدويًا. هذه الصفحة لا تعرف إصدار التطبيق المنصّب على الجهاز،
+  // لذلك لا تدّعي وحدها «أنت على أحدث إصدار»؛ تقول أحدث إصدار متاح
+  // ليقارنه المستخدم بإصداره داخل التطبيق (الإعدادات).
+  function checkVersion(manual) {
+    var btns = [document.getElementById("checkBtn"),
+                document.getElementById("checkBtn2")];
+    if (GATEWAY_URL.indexOf("PUT_") === 0) {
+      if (manual) show("الصفحة غير مربوطة بالخادم بعد. تواصل مع مسؤول الخدمة.", "err");
+      return;
+    }
+    btns.forEach(function (b) { if (b) b.disabled = true; });
+    if (manual) show("جارٍ التحقق من التحديثات…");
+    call({ action: "version" }).then(function (v) {
+      btns.forEach(function (b) { if (b) b.disabled = false; });
+      if (!v || !v.ok) {
+        if (manual) show((v && v.messageAr) || "تعذّر فحص التحديثات الآن. حاول من جديد بعد قليل.", "err");
+        return;
+      }
+      document.getElementById("versionLine").textContent =
+        "أحدث إصدار: " + v.versionName + " · نحو خدمة أفضل · فكرة Samuel Samaan";
+      document.getElementById("versionInfo").textContent =
+        "أحدث إصدار متاح الآن: " + v.versionName +
+        (v.notesAr ? " — " + v.notesAr : "");
+      if (manual) show("أحدث إصدار متاح الآن هو (" + v.versionName + "). " +
+        "قارنه بإصدارك داخل التطبيق في الإعدادات؛ إن كان إصدارك هو نفسه فأنت على أحدث إصدار، " +
+        "وإن كان أقل سجّل الدخول هنا واضغط «حدّث الآن»، فيثبت فوق القديم بلا فقدان بيانات.", "ok");
+    }).catch(function () {
+      btns.forEach(function (b) { if (b) b.disabled = false; });
+      if (manual) show("تعذّر فحص التحديثات الآن. تحقق من الإنترنت وحاول من جديد.", "err");
+    });
+  }
+  document.getElementById("checkBtn").addEventListener("click", function () { checkVersion(true); });
+  document.getElementById("checkBtn2").addEventListener("click", function () { checkVersion(true); });
+  checkVersion(false); // فحص تلقائي عند الفتح
 
   // رابط إعداد لمرة واحدة: يأتي بعد # فلا يصل إلى خادم الصفحة،
   // ونمسحه من شريط العنوان فورًا حتى لا يبقى في سجل المتصفح.
